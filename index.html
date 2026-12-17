@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#152536"><title>야들러 351 · 훈련일지</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#152536;font:15px/1.5 system-ui,sans-serif;word-break:keep-all}main{max-width:780px;margin:auto;padding:16px 12px 60px}header,section,details{border-radius:18px;background:white;margin-bottom:14px;padding:18px;border:1px solid #dee5ea}header{background:#152536;color:white;border:0;position:relative;overflow:hidden}svg{position:absolute;right:3%;top:18px;width:31%;max-width:155px;transform:rotate(-14deg)}h1{font-size:29px;margin:6px 0 16px;letter-spacing:-1px}h2{font-size:19px;margin:0}b{font-weight:750}small,p,.sub{font-size:13px;color:#546778}p{margin:8px 0}header small{color:#8ef2d0;font-weight:bold;letter-spacing:2px}header .sub{color:#cfdeea}nav,.grid,.pair,.set,.grip{display:grid;gap:7px}nav{grid-template-columns:repeat(7,1fr);margin-top:18px}.grid{grid-template-columns:repeat(4,1fr);margin-bottom:14px}.pair{grid-template-columns:1fr 1fr}.set{grid-template-columns:1.3fr 1fr 1fr 1fr;align-items:center}.grip{grid-template-columns:.75fr 1fr 1fr 1fr;align-items:center}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}button,input,textarea,select{font:inherit;border-radius:10px;min-width:0;border:1px solid #d6dfe6;padding:9px;background:white;color:inherit}button,summary,select{cursor:pointer;font-weight:700}button{min-height:43px;font-size:14px}nav button{background:#27394b;border:0;padding:8px 0}nav .on{background:#91f2cf;color:#102e30}.grid button{padding:9px 1px}.grid .on,.primary{background:#126558;color:white;border-color:#126558}.grid span{display:block;font-size:12px;font-weight:500}input,textarea{width:100%;font-size:16px;background:#f7f9fb;color:#102e40}input{text-align:center;padding:9px 2px}input:focus,textarea:focus{outline:2px solid #28aa8d}textarea{resize:vertical}label{display:block;font-size:13px;color:#536777}summary{font-size:16px}details[open] summary{margin-bottom:14px}.set,.grip{margin:6px 0;font-size:13px}.head{color:#546778;text-align:center;font-size:12px;margin-top:14px}.head :first-child{text-align:left}.pr{background:#e1f9ef;padding:7px;margin:8px -7px;border-radius:12px;color:#07634d}.tag{font-size:12px;padding:4px 9px;background:#e0f6ee;color:#066151;border-radius:20px;font-weight:bold}.muted{color:#617689}hr{border:0;border-top:1px solid #e4eaee;margin:16px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}progress{width:100%;height:7px;accent-color:#87f0cd;border:none;display:block;margin:9px 0}progress::-webkit-progress-bar{background:#364859}progress::-webkit-progress-value{background:#87f0cd}#status{font-size:12px;color:#136857}#finish{width:100%;margin-top:10px}input[type=date]{max-width:100%;min-width:0;font-size:14px}input[type=number]{appearance:textfield}input::-webkit-inner-spin-button{appearance:none}.history{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:5px 0}.history button{font-size:12px;padding:3px}.done{background:#e1f9ef;color:#07634d} @media(max-width:500px){section,details,header{padding:14px}nav,.grid,.pair,.set,.grip{gap:5px}main{padding:9px 8px 45px}.grid button{font-size:13px}h1{font-size:25px}}
+</style></head><body><main>
+<header><svg viewBox="0 0 180 90" fill="#91f2cf" aria-hidden="true"><rect x="2" y="41" width="176" height="8" rx="4"/><g id="plate"><rect x="17" y="20" width="11" height="50" rx="4"/><rect x="32" y="8" width="16" height="74" rx="5"/><rect x="52" y="3" width="8" height="84" rx="4" opacity=".5"/></g><use href="#plate" transform="translate(180 0) scale(-1 1)"/></svg>
+<small>STRENGTH LOG</small><h1>야들러 351</h1><div class="row sub"><span id="phase"></span><span id="score"></span></div><progress id="bar" max="28"></progress><nav id="weeks"></nav></header>
+<div id="days" class="grid"></div>
+<div class="row" style="margin:10px 3px"><select id="cycle" aria-label="훈련 사이클"></select><span id="status" role="status"></span></div>
+<div id="work"></div>
+<details><summary>중량 설정 · 1RM</summary><div id="config"></div><p>입력한 1RM의 90%를 기본 TM으로 사용해요. 4주차에 증량하고, 세트 중량은 2.5kg 단위로 반올림해요. 직접 입력한 중량은 유지돼요.</p><button id="apply" class="primary">설정 적용</button></details>
+<details><summary>7주 기록 보기</summary><div id="overview"></div><p>완료한 날은 초록색으로 표시됩니다. 원하는 날을 눌러 기록을 열어보세요.</p><button id="next">다음 사이클 만들기</button></details>
+<details><summary>백업과 복원</summary><p>기록은 이 주소를 여는 현재 기기와 브라우저에 저장돼요. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 백업하세요.</p><div class="tools"><button id="backup">전체 기록 백업</button><button id="restore">백업 불러오기</button><input type="file" id="file" accept=".json" hidden></div></details>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id),key='yadler351-v1:'+location.pathname,days=['월','수','금','토'],titles=['벤치프레스','데드리프트','악력 · 윗몸','스쿼트'],lifts=[0,1,3],abs=[[10,8,20,3],[10,8,20,2],[12,10,20,4],[14,12,25,3],[10,10,20,2],[15,12,30,3],[8,0,60,1]],fresh=()=>({rm:[120,180,180],up:[2.5,5,5],rate:90,log:{}});
+let app={version:1,c:0,w:0,d:0,cycles:[fresh()]},blocked=false;
+function valid(a){return a?.version===1&&Array.isArray(a.cycles)&&Number.isInteger(a.c)&&a.c>=0&&a.c<a.cycles.length&&[0,1,2,3].includes(a.d)&&[0,1,2,3,4,5,6].includes(a.w)&&a.cycles.every(c=>c&&[c.rm,c.up].every(x=>Array.isArray(x)&&x.length===3&&x.every(Number.isFinite))&&Number.isFinite(c.rate)&&c.log&&typeof c.log==='object'&&!Array.isArray(c.log)&&Object.values(c.log).every(x=>x&&typeof x==='object'&&!Array.isArray(x)))}
+try{let raw=localStorage.getItem(key);if(raw){let a=JSON.parse(raw);if(!valid(a))throw Error();app=a}}catch{blocked=true}
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(app));$('status').textContent='✓ 이 브라우저에 저장됨'}catch{$('status').textContent='저장 불가 · 백업을 이용하세요'}}
+let c,l;const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function field(k,label,def='',type='number'){return '<input aria-label="'+label+'" data-k="'+k+'" type="'+type+'" '+(type==='number'?'min="0" step="any" inputmode="decimal"':'')+' value="'+esc(l[k]??def)+'" placeholder="–">'}
+function labels(a,cls='set'){return '<div class="'+cls+' head">'+a.map(x=>'<span>'+x+'</span>').join('')+'</div>'}
+function update(){
+let n=Object.values(c.log).filter(x=>x.done).length;$('score').textContent=n+' / 28일 완료';$('bar').value=n;
+$('finish').textContent=l.done?'✓ 훈련 완료됨 · 완료 취소':'오늘 훈련 완료';
+$('days').innerHTML=days.map((day,i)=>'<button data-day="'+i+'" class="'+(i===app.d?'on':'')+'">'+day+(c.log[app.w+'-'+i]?.done?' ✓':'')+'<span>'+['벤치','데드','악력 · 윗몸','스쿼트'][i]+'</span></button>').join('');
+$('overview').innerHTML=abs.map((_,w)=>'<div class="history">'+days.map((day,i)=>'<button class="'+(c.log[w+'-'+i]?.done?'done':'')+'" data-go="'+w+'-'+i+'">'+(w+1)+'주 '+day+'</button>').join('')+'</div>').join('');
+}
+function render(){
+const {w,d}=app,z=w%3,del=w===6,e=z===1,j=!del&&!e,idx=lifts.indexOf(d),pr=['3+','5','1+'][z];c=app.cycles[app.c];l=c.log[w+'-'+d]??={};
+$('cycle').innerHTML=app.cycles.map((_,i)=>'<option value="'+i+'" '+(i===app.c?'selected':'')+'>'+(i+1)+'번째 사이클</option>').join('');
+$('weeks').innerHTML=abs.map((_,i)=>'<button data-week="'+i+'" class="'+(i===w?'on':'')+'">'+(i+1)+'주</button>').join('');
+$('phase').textContent=(w+1)+'주차 · '+(del?'디로딩':e?'회복 주간':pr+'회 PR');
+let h='<section><div class="row"><h2>'+days[d]+'요일 · '+titles[d]+'</h2><span class="tag">'+(w+1)+'주차</span></div><div class="pair" style="margin-top:12px"><label>훈련일'+field('date','훈련일','','date')+'</label><label>체중 (kg)'+field('body','체중')+'</label></div>';
+if(idx>=0){
+const tm=c.rm[idx]*c.rate/100+(w>=3?c.up[idx]:0),pct=del?[40,50,60]:[40,50,60,...[[70,80,90],[65,75,85],[75,85,95]][z],...(j?[102.5,110,117.5]:[])],reps=[5,5,del?5:3,...[[3,3,pr],[5,5,5],[5,3,pr]][z],1,1,1];
+h+='<hr><div class="row"><b>세트 기록</b><span class="tag">TM '+Number(tm.toFixed(2))+' kg</span></div><p>중량은 직접 수정할 수 있어요. 목표의 +는 추가 반복입니다.</p>'+labels(['구분','중량 kg','목표','실제 횟수']);
+pct.forEach((p,i)=>{
+let name=del?'디로딩 '+(i+1):i<3?'워밍업 '+(i+1):i<5?'본세트 '+(i-2):i===5?'PR 세트':'조커 '+(i-5);
+if(i===6)h+='<hr><b>조커세트 · 선택</b><p>컨디션이 좋을 때만 진행하고 RPE 9에서 멈추세요.</p>';
+h+='<div class="set '+(i===5?'pr':'')+'"><b>'+name+'</b>'+field('kg'+i,name+' 중량',Math.round(tm*p/250+1e-9)*2.5)+field('goal'+i,name+' 목표',reps[i],'text')+field('rep'+i,name+' 횟수')+'</div>';
+if(i===5)h+='<div class="row sub"><span>'+(e?'5회만 진행 · 조커 생략':'PR 세트 기준')+'</span><b id="estimate"></b></div>'
+})}
+h+='</section>';
+if((d===0||d===2)&&!del){
+h+='<section><div class="row"><h2>악력</h2><span class="tag">양손 · 휴식 2분</span></div><p>블루는 완전히 닫은 횟수, 오렌지는 가능한 만큼 쥐고 유지한 초를 적으세요. 블루가 닫히지 않으면 강도를 낮추세요.</p>';
+for(let g of [0,1]){let unit=g?'초':'회',prefix='g'+g;h+='<hr><div class="pair"><label>악력기'+field(prefix+'name','악력기',g?'오렌지':'블루','text')+'</label><label>강도 (kgf)'+field(prefix+'load','악력기 강도',g?60:56)+'</label></div>'+labels(['세트','목표 '+unit,'왼손 '+unit,'오른손 '+unit],'grip');
+for(let i=0;i<(e?(g?1:2):3);i++)h+='<div class="grip"><b>'+(i+1)+'세트</b>'+field(prefix+'t'+i,'악력 목표',g?3:5)+field(prefix+'L'+i,'왼손 '+unit)+field(prefix+'R'+i,'오른손 '+unit)+'</div>'}
+h+='<div class="pair"><label>왼손 남은 간격 (cm)'+field('gapL','왼손 간격')+'</label><label>오른손 남은 간격 (cm)'+field('gapR','오른손 간격')+'</label></div></section>'}
+if(d!==3&&!(del&&d===1)){
+let time=d===2;h+='<section><div class="row"><h2>윗몸일으키기</h2><span class="tag" id="total"></span></div><p>'+(del&&time?'1분 동안 정자세로 성공한 횟수를 기록하세요.':time?'정해진 시간 동안 정자세로 빠르게 반복하세요. 세트 간 60~90초 휴식.':'정자세로 반복하고 세트 사이에 60~90초 쉬세요.')+'</p>'+labels(['세트',time?'목표 초':'목표 회','실제 횟수','실제 초']);
+for(let i=0;i<(time?abs[w][3]:e||del?2:3);i++)h+='<div class="set"><b>'+(i+1)+'세트</b>'+field('abGoal'+i,'윗몸 목표',abs[w][d])+field('abRep'+i,'윗몸 횟수')+field('abSec'+i,'윗몸 시간')+'</div>';h+='</section>'}
+$('work').innerHTML=h+'<section><label>훈련 메모<textarea rows="3" data-k="notes" placeholder="컨디션, 통증, 다음 훈련 때 참고할 점">'+esc(l.notes)+'</textarea></label><button class="primary" id="finish"></button></section>';
+$('config').innerHTML='<label>TM 비율 (%)<input type="number" id="rate" value="'+c.rate+'"></label>'+labels(['종목','1RM kg','증량 kg','4주 TM'])+lifts.map((a,i)=>'<div class="set"><b>'+titles[a]+'</b><input aria-label="'+titles[a]+' 1RM" id="rm'+i+'" type="number" step="any" value="'+c.rm[i]+'"><input aria-label="'+titles[a]+' 증량" id="up'+i+'" type="number" step="any" value="'+c.up[i]+'"><center>'+Number((c.rm[i]*c.rate/100+c.up[i]).toFixed(2))+'</center></div>').join('');
+update();calc();save()}
+function calc(){if($('total'))$('total').textContent='합계 '+Object.keys(l).filter(k=>/^abRep\d+$/.test(k)).reduce((n,k)=>n+Number(l[k]||0),0)+'회';if($('estimate')){let kg=+$('work').querySelector('[data-k=kg5]').value;$('estimate').textContent=kg&&+l.rep5?'추정 1RM '+Math.round(kg*(1+l.rep5/40)/2.5)*2.5+' kg':''}}
+$('work').oninput=e=>{let t=e.target;if(!t.dataset.k)return;if(t.type==='number'&&+t.value<0)t.value='';l[t.dataset.k]=t.value;calc();save()};
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset;if(a.week!=null)app.w=+a.week;else if(a.day!=null)app.d=+a.day;else if(a.go){[app.w,app.d]=a.go.split('-').map(Number);scrollTo(0,0)}else if(b.id==='finish'){l.done=!l.done;if(l.done&&!l.date){let dt=new Date();l.date=new Date(dt-dt.getTimezoneOffset()*60000).toISOString().slice(0,10);$('work').querySelector('[data-k=date]').value=l.date}update();save();return}else return;render()});
+$('cycle').onchange=e=>{app.c=+e.target.value;render()};
+$('apply').onclick=()=>{let rate=+$('rate').value,rm=lifts.map((_,i)=>+$('rm'+i).value),up=lifts.map((_,i)=>+$('up'+i).value);if(!(rate>0&&rate<=100)||rm.some(x=>x<=0)||up.some(x=>x<0))return alert('1RM과 TM 비율을 확인하세요.');Object.assign(c,{rate,rm,up});render();scrollTo(0,0)};
+$('next').onclick=()=>{if(!confirm('현재 1RM에 설정한 증량을 더해 새 사이클을 만들까요? 기존 기록은 유지됩니다.'))return;app.cycles.push({...fresh(),rate:c.rate,rm:c.rm.map((x,i)=>x+c.up[i]),up:[...c.up]});app.c=app.cycles.length-1;app.w=app.d=0;render();scrollTo(0,0)};
+$('backup').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(app)],{type:'application/json'}));a.download='351-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!valid(a))throw Error();if(confirm('현재 기록 전체를 백업 내용으로 교체할까요?')){app=a;blocked=false;render();scrollTo(0,0)}}catch{alert('백업 파일을 확인하세요.')}e.target.value=''};
+render();
+</script></body></html>
